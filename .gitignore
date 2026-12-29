@@ -1,0 +1,6 @@
+# 编译产物和本地配置不上传
+build/
+build-out/
+*.apk
+*.idsig
+local.properties
