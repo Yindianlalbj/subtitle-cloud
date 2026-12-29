@@ -6,8 +6,8 @@
 
 直接用 Release 里发布的 APK，不用自己编译，Key 已经内置好了：
 
-1. 打开 [Releases](../../releases)，下载最新版的 `subtitle-cloud-1.1.apk`（约 21 KB）。
-2. 国内直连下载地址：<https://gh-proxy.com/https://github.com/Yindianlalbj/subtitle-cloud/releases/download/v1.1/subtitle-cloud-1.1.apk>
+1. 打开 [Releases](../../releases)，下载最新版的 `subtitle-cloud-1.2.apk`（约 25 KB）。
+2. 本仓库是私有的，只有仓库主人能看到和下载：用自己的 GitHub 账号登录后打开 Releases 页面下载 APK。
 3. 在安卓手机上点开 APK 安装，提示“允许安装未知应用”时点允许。
 4. 要求安卓 8.0 及以上。
 
@@ -16,8 +16,8 @@
 ## 怎么使用
 
 1. 打开 App，在搜索框输入电影或剧名，比如“权力的游戏”，点「云端搜索」。
-2. 搜到结果后点每条后面的「下载字幕」，字幕文件直接存到手机系统「下载」文件夹。
-3. 云端没搜到时，点「搜不到？生成字幕模板（.srt）」，会生成一个带时间轴占位的中文字幕模板文件（12 段、每段 5 秒），同样存到「下载」文件夹。
+2. 搜到结果后点每条后面的「下载字幕」，App 自己把字幕文件直接存到手机系统「下载」文件夹，并提示文件名和大小；下载失败会在页面上显示具体原因（比如网络问题、HTTP 状态码、免费下载次数用完）。
+3. 云端没搜到时，点「搜不到？生成字幕模板（.srt）」，会生成一个带时间轴占位的中文字幕模板文件（12 段、每段 5 秒），同样直接存到「下载」文件夹；生成失败也会显示具体原因。
 4. 模板不是翻译好的字幕：每段都标注了“待翻译 / 待校对”，要按实际对白自行填词，时间轴按实际片长调整。
 
 ## 免费额度说明
@@ -31,7 +31,7 @@
 | 文件 | 干什么用的 |
 | --- | --- |
 | `README.md` | 本文件：项目介绍、使用说明和更新日志 |
-| `app/src/main/java/com/xiaobanjiu/subtitle/MainActivity.java` | App 的全部功能代码：云端搜索、下载字幕、生成字幕模板、API Key 说明 |
+| `app/src/main/java/com/xiaobanjiu/subtitle/MainActivity.java` | App 的全部功能代码：云端搜索、下载字幕、生成字幕模板、API Key 说明；下载和生成都直接写文件到系统“下载”文件夹，不走系统下载器 |
 | `app/src/main/AndroidManifest.xml` | App 的清单文件：包名、版本号、安卓版本要求、联网权限、主界面入口 |
 | `app/src/main/res/layout/activity_main.xml` | 主界面的排版：标题、搜索框、搜索按钮、生成模板按钮、结果列表 |
 | `app/src/main/res/layout/item_subtitle.xml` | 每条搜索结果的排版：字幕标题、来源说明、下载按钮 |
@@ -50,10 +50,22 @@ APK 本身不放进仓库根目录，只放在 Release 里下载，仓库只保�
 
 1. 把 `local.properties.example` 复制一份改名为 `local.properties`，把里面的 SDK 路径改成自己电脑上 Android SDK 的实际路径。
 2. 打开 `app/src/main/java/com/xiaobanjiu/subtitle/MainActivity.java`，把 `BUILTIN_API_KEY` 的值 `YOUR_API_KEY` 换成自己的 Key：去 [opensubtitles.com](https://www.opensubtitles.com/) 免费注册账号，在账号设置里新建一个 API consumer 就能拿到免费 Key。
-3. 在仓库根目录运行 `./build.sh`，编译好的 APK 在 `build-out/subtitle-cloud-1.1.apk`。
+3. 在仓库根目录运行 `./build.sh`，编译好的 APK 在 `build-out/subtitle-cloud-1.2.apk`。
 4. 编译需要 Android SDK（build-tools 34.0.0、platforms android-34）和 JDK 17。Gradle 方式也可以用，但本机实测 Gradle 守护进程起不来，所以默认用 `build.sh` 手动编译。
 
 ## 更新日志
+
+### v1.2（2026-12-30）
+
+- 修好了 v1.1 下载不了字幕、生成不了模板的问题：
+  - v1.1 生成模板是把本地文件交给系统下载器去“下载”，系统下载器只接受 http/https 链接，本地文件一定会失败；v1.2 改成 App 自己把模板直接写进系统“下载”文件夹。
+  - v1.1 下载字幕也全靠系统下载器，失败时没有任何提示；v1.2 改成 App 自己拿换到的链接下载字幕内容再直接保存，失败时显示具体原因（HTTP 状态码、服务器返回的错误、网络异常等），换取下载链接遇到服务器 5xx 会自动重试一次。
+  - 文件名会清洗掉 `/ \ : * ? " < > |` 等非法字符，过长会截断；没有可下载文件编号的字幕会提示换一条。
+  - 搜索失败也不再静默：页面上会显示失败原因（如 OpenSubtitles 返回的 HTTP 状态码、字幕库站点打不开）。
+  - 写文件用 MediaStore（安卓 10+，不用额外存储权限）；安卓 10 以下写公开下载目录。
+- 实测：用内置 Key 搜“权力的游戏”返回 4517 条，换链成功并下载到 48 KB 的 .srt 字幕文本；模板生成逻辑同步验证通过。
+- 仓库改成私有，只有仓库主人能看到和使用；Release 下载改为登录 GitHub 后在 Releases 页面下载，公开加速直链不再可用。
+- 版本号升到 1.2（versionCode 3）。
 
 ### v1.1（2026-12-30）
 

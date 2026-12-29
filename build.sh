@@ -44,6 +44,6 @@ if [ ! -f "$HOME/.android/debug.keystore" ]; then
 fi
 "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" \
   --ks-pass pass:android --key-pass pass:android \
-  --out "$OUT/subtitle-cloud-1.1.apk" "$OUT/aligned.apk"
-"$APKSIGNER" verify "$OUT/subtitle-cloud-1.1.apk" && echo "签名验证通过"
-ls -lh "$OUT/subtitle-cloud-1.1.apk"
+  --out "$OUT/subtitle-cloud-1.2.apk" "$OUT/aligned.apk"
+"$APKSIGNER" verify "$OUT/subtitle-cloud-1.2.apk" && echo "签名验证通过"
+ls -lh "$OUT/subtitle-cloud-1.2.apk"
